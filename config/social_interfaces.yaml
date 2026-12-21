@@ -1,0 +1,36 @@
+audio_interface_node:
+  ros__parameters:
+    use_sim_time: false
+    # Non-exclusive audio driver selection:
+    # "auto" prefers pulseaudio/pipewire (shared mixing) and falls back to dummy.
+    # Never opens exclusive ALSA hw:* devices.
+    audio_driver: "auto"
+    master_volume: 0.85
+    release_device_on_idle: false
+    tick_rate_hz: 20.0
+
+social_interface_manager_node:
+  ros__parameters:
+    use_sim_time: false
+    tick_rate_hz: 10.0
+    nominal_max_vel_mps: 0.40
+    enable_groot2: false
+    groot2_port: 1667
+    enable_nav2_param_modulation: true
+    local_costmap_node: "/local_costmap/local_costmap"
+    controller_node: "/controller_server"
+    speed_limit_topic: "/speed_limit"
+    base_frame: "base_footprint"
+    people_topic: "/people"
+    odom_topic: "/odometry/filtered"
+    diagnostics_topic: "/diagnostics"
+    watchdog_lock_topic: "/safety_layer/watchdog_lock"
+    proximity_lock_topic: "/safety_layer/proximity_lock"
+    predicates_topic: "/social_interfaces/sim/predicates"
+    people_timeout_sec: 1.5
+    corridor_detection_dist_m: 8.5
+    proximity_dist_m: 2.5
+    light_infraction_dist_m: 1.2
+    medium_infraction_dist_m: 0.85
+    grave_infraction_dist_m: 0.55
+

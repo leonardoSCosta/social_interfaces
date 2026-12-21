@@ -1,0 +1,16 @@
+# duration_sec: 1.2
+# description: Friendly ascending major triad arpeggio indicating successful interaction.
+
+use_bpm 60
+with_fx :reverb, room: 0.3, mix: 0.2 do
+  use_synth :pretty_bell
+  play :c5, amp: 0.55, attack: 0.01, release: 0.35
+  sleep 0.16
+  play :e5, amp: 0.60, attack: 0.01, release: 0.35
+  sleep 0.16
+  play :g5, amp: 0.65, attack: 0.01, release: 0.40
+  sleep 0.16
+  use_synth :sine
+  play :c6, amp: 0.55, attack: 0.01, release: 0.60
+  sleep 0.65
+end

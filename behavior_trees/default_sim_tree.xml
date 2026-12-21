@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root BTCPP_format="4" main_tree_to_execute="SocialInterfaceArbitration">
+  <BehaviorTree ID="SocialInterfaceArbitration">
+    <ReactiveFallback name="RootPriorityArbitration">
+      <!-- P0: Unconditional Safety Override -->
+      <ReactiveSequence name="P0_Safety">
+        <CheckSocialPredicate key="safety_p0_active" op="==" value="true"/>
+        <EmitSocialSign name="P0_EmergencyStop" sign="emergency_stop" priority="0" sustain="true"/>
+      </ReactiveSequence>
+
+      <!-- P1: Rupture Recovery (Perception and Social) -->
+      <ReactiveFallback name="P1_Ruptures">
+        <ReactiveSequence name="P1_PerceptionRupture">
+          <CheckSocialPredicate key="sensor_failure_detected" op="==" value="true"/>
+          <EmitSocialSign name="P1_PerceptionFailure" sign="perception_failure" priority="1" sustain="true"/>
+        </ReactiveSequence>
+
+        <ReactiveSequence name="P1_SocialRupture">
+          <CheckSocialPredicate key="social_rule_violated" op="==" value="true"/>
+          <Fallback name="P1_SelectSeverity">
+            <ReactiveSequence name="P1_Severe">
+              <CheckPrecond key="infraction_level" op="==" value="grave"/>
+              <SetPerlocEffect key="infraction" value="grave"/>
+              <EmitSocialSign name="P1_ViolationSevere" sign="violation_severe" priority="1" sustain="true"/>
+            </ReactiveSequence>
+            <ReactiveSequence name="P1_Medium">
+              <CheckPrecond key="infraction_level" op="==" value="medio"/>
+              <SetPerlocEffect key="infraction" value="medio"/>
+              <EmitSocialSign name="P1_ViolationMedium" sign="violation_medium" priority="1" sustain="true"/>
+            </ReactiveSequence>
+            <ReactiveSequence name="P1_Light">
+              <CheckPrecond key="infraction_level" op="==" value="leve"/>
+              <SetPerlocEffect key="infraction" value="leve"/>
+              <EmitSocialSign name="P1_ViolationLight" sign="violation_light" priority="1" sustain="true"/>
+            </ReactiveSequence>
+          </Fallback>
+        </ReactiveSequence>
+      </ReactiveFallback>
+
+      <!-- P2: Intentional Interaction / Scenario 1 Reference SubTree (Corridor) -->
+      <SubTree ID="CorridorNegotiation"/>
+
+      <!-- P3: Passive Social Navigation -->
+      <EmitSocialSign name="P3_PassiveNavigation" sign="passive_navigation" priority="3" sustain="true"/>
+    </ReactiveFallback>
+  </BehaviorTree>
+
+  <BehaviorTree ID="CorridorNegotiation">
+    <ReactiveFallback name="P2_CorridorFallback">
+      <ReactiveSequence name="P2_PassageCompleted">
+        <CheckSocialPredicate key="pedestrian_passed" op="==" value="true"/>
+        <EmitSocialSign name="P2_InteractionSuccess" sign="interaction_success" priority="2" sustain="false" hold_sec="1.2"/>
+      </ReactiveSequence>
+
+      <ReactiveSequence name="P2_ActiveCorridorNegotiation">
+        <CheckSocialPredicate key="pedestrian_detected" op="==" value="true"/>
+        <CheckPrecond key="local" op="==" value="corridor"/>
+        <ReactiveFallback name="P2_CorridorWidth">
+          <ReactiveSequence name="P2_NarrowCorridor">
+            <CheckPrecond key="corridor_width_m" op="&lt;=" value="1.5"/>
+            <EmitSocialSign name="P2_CorridorNarrowSign" sign="corridor_narrow" priority="2" sustain="true"/>
+          </ReactiveSequence>
+          <EmitSocialSign name="P2_CorridorNormalSign" sign="corridor_normal" priority="2" sustain="true"/>
+        </ReactiveFallback>
+      </ReactiveSequence>
+
+      <ReactiveSequence name="P2_GeneralProximity">
+        <CheckSocialPredicate key="proximity_active" op="==" value="true"/>
+        <EmitSocialSign name="P2_ProximitySign" sign="corridor_proximity" priority="2" sustain="true"/>
+      </ReactiveSequence>
+    </ReactiveFallback>
+  </BehaviorTree>
+</root>
+

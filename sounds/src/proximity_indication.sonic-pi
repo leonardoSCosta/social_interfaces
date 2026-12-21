@@ -1,0 +1,11 @@
+# duration_sec: 0.65
+# description: Clean subtle double sonar ping for periodic proximity indication (every 5 s).
+
+use_bpm 60
+with_fx :reverb, room: 0.25, mix: 0.15 do
+  use_synth :sine
+  play :g5, amp: 0.45, attack: 0.01, release: 0.18
+  sleep 0.20
+  play :b5, amp: 0.38, attack: 0.01, release: 0.26
+  sleep 0.30
+end

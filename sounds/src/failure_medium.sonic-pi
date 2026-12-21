@@ -1,0 +1,14 @@
+# duration_sec: 1.2
+# description: Three moderate descending warning pulses indicating a medium failure.
+
+use_bpm 60
+with_fx :lpf, cutoff: 88 do
+  3.times do |i|
+    note = [:g4, :e4, :cs4][i]
+    use_synth :saw
+    play note, amp: 0.35, attack: 0.015, sustain: 0.18, release: 0.10
+    use_synth :sine
+    play note, amp: 0.45, attack: 0.015, sustain: 0.18, release: 0.12
+    sleep 0.36
+  end
+end

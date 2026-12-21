@@ -1,0 +1,15 @@
+# duration_sec: 1.5
+# description: Two urgent dissonant double-beep pairs indicating a severe failure or critical rupture.
+
+use_bpm 60
+with_fx :lpf, cutoff: 95 do
+  2.times do
+    use_synth :dsaw
+    play :a4, amp: 0.40, attack: 0.01, sustain: 0.14, release: 0.06
+    play :eb4, amp: 0.35, attack: 0.01, sustain: 0.14, release: 0.06
+    sleep 0.24
+    play :f4, amp: 0.42, attack: 0.01, sustain: 0.18, release: 0.08
+    play :b3, amp: 0.35, attack: 0.01, sustain: 0.18, release: 0.08
+    sleep 0.44
+  end
+end

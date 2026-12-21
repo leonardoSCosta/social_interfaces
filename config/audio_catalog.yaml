@@ -1,0 +1,45 @@
+# Audio icon catalog mapping semantic sign_id values to compiled WAV files.
+# Paths are resolved relative to sounds_dir (default: share/social_interfaces/sounds/compiled).
+signs:
+  interaction_success:
+    file: "interaction_success.wav"
+    default_mode: "one_shot"
+    period_sec: 0.0
+    volume: 0.85
+    description: "Friendly ascending arpeggio indicating successful interaction."
+
+  failure_light:
+    file: "failure_light.wav"
+    default_mode: "one_shot"
+    period_sec: 0.0
+    volume: 0.80
+    description: "Two short gentle descending tones indicating a light failure."
+
+  failure_medium:
+    file: "failure_medium.wav"
+    default_mode: "one_shot"
+    period_sec: 0.0
+    volume: 0.90
+    description: "Three moderate descending pulses indicating a medium failure."
+
+  failure_severe:
+    file: "failure_severe.wav"
+    default_mode: "one_shot"
+    period_sec: 0.0
+    volume: 1.00
+    description: "Urgent dissonant double-beep pairs indicating severe failure or rupture."
+
+  proximity_indication:
+    file: "proximity_indication.wav"
+    default_mode: "periodic"
+    period_sec: 5.0
+    volume: 0.70
+    description: "Subtle double sonar ping emitted once every 5 seconds."
+
+  heavy_vehicle_alert:
+    file: "heavy_vehicle_alert.wav"
+    default_mode: "periodic"
+    period_sec: 2.2
+    volume: 0.95
+    description: "Rhythmic ~1000 Hz alert inspired by a heavy vehicle reverse alarm."
+

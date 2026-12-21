@@ -1,0 +1,9 @@
+# duration_sec: 0.8
+# description: Two short gentle descending tones indicating a light social/system failure.
+
+use_bpm 60
+use_synth :tri
+play :e4, amp: 0.55, attack: 0.02, sustain: 0.16, release: 0.14
+sleep 0.30
+play :cs4, amp: 0.50, attack: 0.02, sustain: 0.20, release: 0.22
+sleep 0.45

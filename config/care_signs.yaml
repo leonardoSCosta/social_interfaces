@@ -1,0 +1,211 @@
+# CARE Fission Catalog for the Social Interface Manager (SIM).
+# Maps high-level MoLIC-HRI signs (r: ...) to realizations across physical channels:
+#   - audio: active in this phase (references signs in audio_catalog.yaml)
+#   - led: orchestrated (published to /social_interfaces/led/command)
+#   - display: orchestrated (published to /social_interfaces/display/command)
+#   - kinematic: optional max linear velocity constraint (m/s) applied via min(v_i)
+
+signs:
+  emergency_stop:
+    audio:
+      sign_id: "heavy_vehicle_alert"
+      mode: "periodic"
+      period_sec: 2.0
+      volume: 1.0
+    led:
+      sign_id: "emergency_stop"
+      pattern: "blink"
+      rgb: [255, 0, 0]
+      frequency_hz: 4.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "PARADA DE EMERGENCIA"
+      message: "Aguarde. Verificando seguranca."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  perception_failure:
+    audio:
+      sign_id: "failure_severe"
+      mode: "one_shot"
+      volume: 1.0
+    led:
+      sign_id: "perception_failure"
+      pattern: "blink"
+      rgb: [255, 80, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 11
+      active: true
+    display:
+      content_type: "text"
+      title: "FALHA DE SENSOR"
+      message: "Reduzindo velocidade por seguranca."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  violation_severe:
+    audio:
+      sign_id: "failure_severe"
+      mode: "one_shot"
+      volume: 1.0
+    led:
+      sign_id: "violation_severe"
+      pattern: "pulse"
+      rgb: [255, 0, 0]
+      frequency_hz: 3.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "ATENCAO"
+      message: "Por favor, de espaco ao robo."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  violation_medium:
+    audio:
+      sign_id: "failure_medium"
+      mode: "one_shot"
+      volume: 0.9
+    led:
+      sign_id: "violation_medium"
+      pattern: "pulse"
+      rgb: [255, 140, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "COM LICENCA"
+      message: "Espaco de passagem reduzido."
+    kinematic:
+      max_linear_vel_mps: 0.15
+
+  violation_light:
+    audio:
+      sign_id: "failure_light"
+      mode: "one_shot"
+      volume: 0.8
+    led:
+      sign_id: "violation_light"
+      pattern: "solid"
+      rgb: [255, 220, 0]
+      frequency_hz: 1.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "AVISO"
+      message: "Aproximando com cautela."
+    kinematic:
+      max_linear_vel_mps: 0.25
+
+  corridor_proximity:
+    audio:
+      sign_id: "proximity_indication"
+      mode: "periodic"
+      period_sec: 5.0
+      volume: 0.7
+    led:
+      sign_id: "corridor_proximity"
+      pattern: "pulse"
+      rgb: [255, 200, 0]
+      frequency_hz: 1.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "NAVEGANDO"
+      message: "Pedestre detectado a frente."
+
+  corridor_narrow:
+    audio:
+      sign_id: "proximity_indication"
+      mode: "periodic"
+      period_sec: 5.0
+      volume: 0.75
+    led:
+      sign_id: "corridor_narrow"
+      pattern: "progressive_bar"
+      rgb: [255, 180, 0]
+      frequency_hz: 1.5
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "CORREDOR ESTREITO"
+      message: "Reduzindo velocidade."
+    kinematic:
+      max_linear_vel_mps: 0.25
+
+  corridor_normal:
+    audio:
+      sign_id: "proximity_indication"
+      mode: "periodic"
+      period_sec: 5.0
+      volume: 0.65
+    led:
+      sign_id: "corridor_normal"
+      pattern: "solid"
+      rgb: [0, 180, 255]
+      frequency_hz: 0.5
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "PASSAGEM"
+      message: "Seguindo pelo lado social."
+    kinematic:
+      max_linear_vel_mps: 0.40
+
+  interaction_success:
+    audio:
+      sign_id: "interaction_success"
+      mode: "one_shot"
+      volume: 0.85
+    led:
+      sign_id: "interaction_success"
+      pattern: "pulse"
+      rgb: [0, 255, 80]
+      frequency_hz: 1.5
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "OBRIGADO"
+      message: "Passagem concluida."
+
+  heavy_alert:
+    audio:
+      sign_id: "heavy_vehicle_alert"
+      mode: "one_shot"
+      volume: 0.95
+    led:
+      sign_id: "heavy_alert"
+      pattern: "blink"
+      rgb: [255, 120, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "ALERTA"
+      message: "Manobra em andamento."
+    kinematic:
+      max_linear_vel_mps: 0.20
+
+  passive_navigation:
+    led:
+      sign_id: "passive_navigation"
+      pattern: "solid"
+      rgb: [0, 140, 255]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 0
+      active: true
+    display:
+      content_type: "text"
+      title: "SLINKY-A1"
+      message: "Navegacao autonoma."
+

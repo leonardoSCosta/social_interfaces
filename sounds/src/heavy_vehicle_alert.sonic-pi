@@ -1,0 +1,13 @@
+# duration_sec: 1.8
+# description: Rhythmic ~1000 Hz alert inspired by a heavy vehicle reverse warning beep.
+
+use_bpm 60
+with_fx :lpf, cutoff: 108 do
+  3.times do
+    use_synth :pulse
+    play 83.21, amp: 0.42, pulse_width: 0.35, attack: 0.008, sustain: 0.28, release: 0.025
+    use_synth :sine
+    play 95.21, amp: 0.16, attack: 0.008, sustain: 0.28, release: 0.025
+    sleep 0.58
+  end
+end
