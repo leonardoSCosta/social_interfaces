@@ -2,7 +2,8 @@
 # description: Two urgent dissonant double-beep pairs indicating a severe failure or critical rupture.
 
 use_bpm 60
-with_fx :lpf, cutoff: 95 do
+# with_fx :lpf, cutoff: 95 do
+with_fx :krush do
   2.times do
     use_synth :dsaw
     play :a4, amp: 0.40, attack: 0.01, sustain: 0.14, release: 0.06

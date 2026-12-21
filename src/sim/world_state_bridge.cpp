@@ -44,6 +44,12 @@ WorldStateBridge::WorldStateBridge(
   predicates_["pedestrian_passed"] = "false";
   predicates_["perloc_infraction"] = "none";
   predicates_["perloc_preference"] = "none";
+  predicates_["blind_corner_approaching"] = "false";
+  predicates_["portal_approaching"] = "false";
+  predicates_["portal_restricted"] = "false";
+  predicates_["affordance_active"] = "false";
+  predicates_["critical_interaction_active"] = "false";
+  predicates_["pedestrian_changed_zone"] = "false";
 
   if (!node_) {
     return;
@@ -128,7 +134,22 @@ void WorldStateBridge::onPeople(const people_msgs::msg::People::SharedPtr msg)
     }
   }
 
+  size_t active_people_count = 0;
   for (const auto & p : msg->people) {
+    bool is_detected = true;
+    const size_t n_tags = std::min(p.tagnames.size(), p.tags.size());
+    for (size_t i = 0; i < n_tags; ++i) {
+      if (p.tagnames[i] == "detected" &&
+        (p.tags[i] == "false" || p.tags[i] == "0"))
+      {
+        is_detected = false;
+        break;
+      }
+    }
+    if (!is_detected) {
+      continue;
+    }
+    ++active_people_count;
     const double dx = have_tf ? (p.position.x - rx) : p.position.x;
     const double dy = have_tf ? (p.position.y - ry) : p.position.y;
     const double d = std::hypot(dx, dy);
@@ -140,7 +161,7 @@ void WorldStateBridge::onPeople(const people_msgs::msg::People::SharedPtr msg)
   const double now_sec = node_ ? node_->now().seconds() : 0.0;
   std::lock_guard<std::mutex> lock(mutex_);
   last_people_rx_sec_ = now_sec;
-  if (!msg->people.empty() && std::isfinite(min_dist)) {
+  if (active_people_count > 0 && std::isfinite(min_dist)) {
     pedestrian_detected_ = min_dist <= config_.corridor_detection_dist_m;
     min_pedestrian_dist_m_ = min_dist;
   } else {
