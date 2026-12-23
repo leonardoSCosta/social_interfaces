@@ -7,6 +7,7 @@
 #include <unordered_map>
 
 #include "social_interfaces/audio/audio_catalog.hpp"
+#include "social_interfaces/led/led_catalog.hpp"
 
 namespace social_interfaces::sim
 {
@@ -29,6 +30,8 @@ struct LedChannelSpec
   double frequency_hz{0.0};
   uint8_t ecu_led_sign_id{0};
   bool active{false};
+  led::LedMode mode{led::LedMode::kSustained};
+  double duration_sec{0.0};
 };
 
 struct DisplayChannelSpec

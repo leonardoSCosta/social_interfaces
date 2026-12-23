@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM Behavior Tree — Monitor Live & Replay</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot" id="statusDot"></span>
+      <strong>SIM BT Monitor</strong>
+      <span id="connBadge" class="badge">Inicializando...</span>
+    </div>
+
+    <div class="mode-switch" role="tablist">
+      <button id="btnModeLive" class="mode-btn active" data-mode="live">● LIVE</button>
+      <button id="btnModeReplay" class="mode-btn" data-mode="replay">↺ REPLAY</button>
+    </div>
+
+    <div class="top-controls" id="replayTopControls">
+      <label class="inline-label">Log:
+        <select id="logSelect" title="Selecionar arquivo .db3"></select>
+      </label>
+      <button id="btnRefreshLogs" title="Atualizar lista de logs">↻</button>
+      <label class="btn-upload" title="Enviar arquivo .db3">
+        + Upload .db3
+        <input type="file" id="logUploadInput" accept=".db3" hidden />
+      </label>
+      <select id="exportSelect" title="Exportar dados da sessão em CSV">
+        <option value="">Exportar CSV…</option>
+        <option value="transitions">Transições</option>
+        <option value="blackboard">Blackboard</option>
+        <option value="signs">Signos &amp; Velocidade</option>
+        <option value="nodes">Métricas dos Nós</option>
+      </select>
+    </div>
+
+    <div class="top-controls">
+      <input type="text" id="nodeSearch" class="search-input" placeholder="Buscar nó…" />
+      <button id="btnOrient" title="Alternar orientação do grafo">⇅ TB</button>
+      <button id="btnToggleSubtrees" title="Expandir ou recolher todas as SubTrees">⊞ SubTrees</button>
+      <button id="btnFit" title="Centralizar grafo na tela">Ajustar</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Main Graph Area -->
+    <section class="graph-area" id="graphArea">
+      <svg id="btSvg" class="bt-svg" xmlns="http://www.w3.org/2000/svg">
+        <g id="btViewport">
+          <g id="btEdges"></g>
+          <g id="btNodes"></g>
+        </g>
+      </svg>
+
+      <div id="emptyGraphHint" class="empty-hint">
+        <div class="empty-card">
+          <h2 id="emptyTitle">Aguardando Behavior Tree…</h2>
+          <p id="emptyDesc">Inicie o <code>social_interface_manager_node</code> para monitorar em tempo real ou alterne para <strong>REPLAY</strong> e abra um arquivo <code>.db3</code>.</p>
+        </div>
+      </div>
+
+      <div class="graph-legend">
+        <span class="leg"><i class="dot st-idle"></i>IDLE</span>
+        <span class="leg"><i class="dot st-running"></i>RUNNING</span>
+        <span class="leg"><i class="dot st-success"></i>SUCCESS</span>
+        <span class="leg"><i class="dot st-failure"></i>FAILURE</span>
+        <span class="leg"><i class="dot st-skipped"></i>SKIPPED</span>
+        <span class="leg muted" id="nodeCountLabel">0 nós</span>
+        <span class="leg muted" id="fpsLabel">-- FPS</span>
+      </div>
+
+      <!-- Node Inspector Overlay -->
+      <aside id="nodeInspector" class="node-inspector hidden">
+        <div class="insp-header">
+          <strong id="inspName">Nó</strong>
+          <button id="btnCloseInsp" title="Fechar">✕</button>
+        </div>
+        <div id="inspBody" class="insp-body"></div>
+      </aside>
+
+      <!-- Drag-and-drop overlay -->
+      <div id="dropOverlay" class="drop-overlay hidden">
+        <div class="drop-box">Solte o arquivo <strong>.db3</strong> aqui para abrir no Replay</div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside class="sidebar right">
+      <section class="panel-card">
+        <h3>Estado Social &amp; Velocidade</h3>
+        <div class="social-summary">
+          <div class="prio-row">
+            <span id="prioBadge" class="prio-badge prio-3">P3 PASSIVO</span>
+            <span id="activeSignLabel" class="sign-pill">—</span>
+          </div>
+          <div class="vel-row">
+            <span class="muted">speed_limit</span>
+            <strong id="velValue">0.40 m/s</strong>
+          </div>
+          <div class="vel-bar-track">
+            <div id="velBarFill" class="vel-bar-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="section-head">
+          <h3>Fita LED (90 LEDs)</h3>
+          <span id="ledMeta" class="tiny muted">off</span>
+        </div>
+        <div class="led-canvas-wrap">
+          <canvas id="ledPreviewCanvas" width="260" height="148"></canvas>
+        </div>
+        <div class="led-details">
+          <span id="ledSignName" class="tiny">—</span>
+          <span id="ledEcuId" class="tiny muted">ECU ID 0</span>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="section-head">
+          <h3>Áudio &amp; Display 7"</h3>
+          <label class="inline-check tiny" title="Reproduzir arquivos .wav compilados durante o replay em avanço">
+            <input type="checkbox" id="chkReplayAudio" /> 🔊 Som no Replay
+          </label>
+        </div>
+        <div class="channel-row">
+          <span class="chan-tag">AUD</span>
+          <span id="audioSignLabel" class="chan-val">—</span>
+        </div>
+        <div class="display-preview">
+          <div class="disp-title" id="dispTitle">Display 7" (aguardando)</div>
+          <div class="disp-msg" id="dispMsg">—</div>
+          <div class="disp-expr tiny muted" id="dispExpr"></div>
+        </div>
+      </section>
+
+      <section class="panel-card bb-section">
+        <div class="section-head">
+          <h3>Blackboard</h3>
+          <input type="text" id="bbFilter" class="search-input small" placeholder="Filtrar chave…" />
+        </div>
+        <div id="bbBody" class="bb-body">
+          <p class="muted tiny">Sem dados ainda.</p>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Bottom Drawer: Replay Transport + Timeline + Metrics -->
+  <footer class="bottom-drawer">
+    <div id="replayTransport" class="transport-bar hidden">
+      <div class="transport-btns">
+        <button id="btnStart" title="Início">⏮</button>
+        <button id="btnRewind" title="Rewind (-1x / -2x)">⏪</button>
+        <button id="btnStepBack" title="Passo anterior">◀</button>
+        <button id="btnPlayPause" class="play-btn" title="Play / Pause (Espaço)">▶</button>
+        <button id="btnStepFwd" title="Próximo passo">▶|</button>
+        <button id="btnEnd" title="Fim">⏭</button>
+        <select id="speedSelect" title="Velocidade de reprodução">
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+          <option value="4">4×</option>
+        </select>
+      </div>
+
+      <div class="scrubber-wrap">
+        <div class="scrubber-track">
+          <canvas id="scrubberMarkers" height="16"></canvas>
+          <input type="range" id="scrubberRange" min="0" max="0" value="0" step="1" />
+        </div>
+        <div class="scrubber-info">
+          <span id="timeLabel">00:00.000 / 00:00.000</span>
+          <span id="tickEventLabel">Tick 0 | Evento 0 / 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-tabs">
+      <button class="tab-btn active" data-tab="timeline">Linha do Tempo</button>
+      <button class="tab-btn" data-tab="metrics">Métricas da Sessão</button>
+      <div class="timeline-filters" id="timelineFilters">
+        <label class="inline-check tiny"><input type="checkbox" id="fltTrans" checked /> Transições</label>
+        <label class="inline-check tiny"><input type="checkbox" id="fltBb" checked /> Blackboard</label>
+        <label class="inline-check tiny"><input type="checkbox" id="fltSign" checked /> Signos</label>
+        <label class="inline-check tiny" title="Ocultar retornos repetitivos para IDLE"><input type="checkbox" id="fltHideIdle" checked /> Sem ruído IDLE</label>
+      </div>
+      <span class="drawer-hint muted tiny" id="treeMetaLabel">Árvore: —</span>
+    </div>
+
+    <div id="tabTimeline" class="drawer-content">
+      <table class="ev-table">
+        <thead>
+          <tr>
+            <th style="width:82px;">Tempo</th>
+            <th style="width:58px;">Tick</th>
+            <th style="width:82px;">Tipo</th>
+            <th>Detalhes</th>
+          </tr>
+        </thead>
+        <tbody id="timelineBody"></tbody>
+      </table>
+    </div>
+
+    <div id="tabMetrics" class="drawer-content hidden">
+      <div id="metricsContent" class="metrics-grid">
+        <p class="muted tiny">Carregue um log .db3 no modo REPLAY para visualizar as métricas da sessão.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+

@@ -41,6 +41,12 @@ uint8_t CareCatalog::parseLedPattern(const std::string & pattern)
   if (p == "progressive_bar") {
     return social_signs_msgs::msg::LedSignCommand::PATTERN_PROGRESSIVE_BAR;
   }
+  if (p == "rotate") {
+    return social_signs_msgs::msg::LedSignCommand::PATTERN_ROTATE;
+  }
+  if (p == "side_blink") {
+    return social_signs_msgs::msg::LedSignCommand::PATTERN_SIDE_BLINK;
+  }
   return social_signs_msgs::msg::LedSignCommand::PATTERN_OFF;
 }
 
@@ -103,6 +109,12 @@ bool CareCatalog::loadFromFile(const std::string & yaml_path, std::string * erro
         led_spec.ecu_led_sign_id = static_cast<uint8_t>(
           std::clamp(l["ecu_led_sign_id"].as<int>(0), 0, 255));
         led_spec.active = l["active"].as<bool>(false);
+        if (l["mode"]) {
+          led_spec.mode = led::LedCatalog::parseMode(l["mode"].as<std::string>("sustained"));
+        }
+        if (l["duration_sec"]) {
+          led_spec.duration_sec = std::max(0.0, l["duration_sec"].as<double>(0.0));
+        }
         spec.led = std::move(led_spec);
       }
 

@@ -80,14 +80,14 @@ TEST_F(SimBehaviorTreeTest, DefaultTreePriorityTransitionsAndPerloc)
   EXPECT_EQ(last_priority_, 3);
   EXPECT_DOUBLE_EQ(arbiter_->effectiveMaxVelMps(), 0.40);
 
-  // 2. Pedestrian in narrow corridor -> P2 corridor_narrow (vmax = 0.25 m/s).
+  // 2. Pedestrian in narrow corridor -> P2 corridor_narrow (vmax = 0.20 m/s per corredor.care).
   world_->setPredicate("pedestrian_detected", "true");
   world_->setPredicate("local", "corridor");
   world_->setPredicate("corridor_width_m", "1.2");
   tree.tickOnce();
   EXPECT_EQ(last_sign_, "corridor_narrow");
   EXPECT_EQ(last_priority_, 2);
-  EXPECT_DOUBLE_EQ(arbiter_->effectiveMaxVelMps(), 0.25);
+  EXPECT_DOUBLE_EQ(arbiter_->effectiveMaxVelMps(), 0.20);
   EXPECT_GE(release_count_, 1);  // P3 halted cleanly
 
   // 3. Severe social violation -> P1 violation_severe, perloc updated, vmax = 0.0.

@@ -1,0 +1,156 @@
+# Semantic LED sign catalog mapping sign_id values to ECU enum IDs (sd_msgs/LEDCommand)
+# and fallback IDs (10..19) for robots running legacy firmware before STM32 update.
+#
+# IDs 20..32 correspond directly to docs/Mermaid/*.care and docs/led_firmware_spec.md.
+# Note: ID 32 (LED_SIGN_SOCIAL_PERCEPTION_FAILURE) requires uint64_t activeSignsMask in ECU.
+signs:
+  violation_severe:
+    ecu_sign_id: 20
+    fallback_ecu_sign_id: 11
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 0, 0]
+    pattern: "blink"
+    frequency_hz: 3.0
+    description: "Severe social violation or critical alert (all LEDs flashing red)."
+
+  emergency_stop:
+    ecu_sign_id: 20
+    fallback_ecu_sign_id: 11
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 0, 0]
+    pattern: "blink"
+    frequency_hz: 4.0
+    description: "Software emergency stop override (P0)."
+
+  violation_medium:
+    ecu_sign_id: 21
+    fallback_ecu_sign_id: 11
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 140, 0]
+    pattern: "blink"
+    frequency_hz: 2.0
+    description: "Medium social violation (all LEDs flashing orange)."
+
+  violation_light:
+    ecu_sign_id: 22
+    fallback_ecu_sign_id: 10
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 255, 0]
+    pattern: "blink"
+    frequency_hz: 1.5
+    description: "Light social violation (all LEDs flashing yellow)."
+
+  forced_passage:
+    ecu_sign_id: 23
+    fallback_ecu_sign_id: 11
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 120, 0]
+    pattern: "progressive_bar"
+    frequency_hz: 1.5
+    description: "Two progress bars sweeping front-to-back along both sides."
+
+  side_alert_yellow:
+    ecu_sign_id: 24
+    fallback_ecu_sign_id: 10
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 220, 0]
+    pattern: "side_blink"
+    frequency_hz: 2.0
+    description: "Lateral LEDs blinking yellow (blind intersection / slow approach)."
+
+  request_yellow:
+    ecu_sign_id: 25
+    fallback_ecu_sign_id: 10
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 220, 0]
+    pattern: "pulse"
+    frequency_hz: 1.2
+    description: "All LEDs pulsing yellow (requesting passage / excuse me)."
+
+  yield_green:
+    ecu_sign_id: 26
+    fallback_ecu_sign_id: 18
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [0, 255, 0]
+    pattern: "rotate"
+    frequency_hz: 1.5
+    description: "All LEDs rotating green (yielding right-of-way)."
+
+  pass_left:
+    ecu_sign_id: 27
+    fallback_ecu_sign_id: 12
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [0, 255, 255]
+    pattern: "directional_left"
+    frequency_hz: 2.0
+    description: "Directional indication to pass on the left side."
+
+  pass_right:
+    ecu_sign_id: 28
+    fallback_ecu_sign_id: 13
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [0, 255, 255]
+    pattern: "directional_right"
+    frequency_hz: 2.0
+    description: "Directional indication to pass on the right side."
+
+  free_passage:
+    ecu_sign_id: 29
+    fallback_ecu_sign_id: 18
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [0, 220, 255]
+    pattern: "solid"
+    frequency_hz: 0.0
+    description: "Front and front corners lit cyan indicating free passage."
+
+  success_green:
+    ecu_sign_id: 30
+    fallback_ecu_sign_id: 18
+    default_mode: "one_shot"
+    duration_sec: 1.8
+    rgb: [0, 255, 80]
+    pattern: "blink"
+    frequency_hz: 2.5
+    description: "Green blinking confirmation of successful interaction."
+
+  thank_green:
+    ecu_sign_id: 31
+    fallback_ecu_sign_id: 18
+    default_mode: "one_shot"
+    duration_sec: 1.2
+    rgb: [0, 255, 80]
+    pattern: "pulse"
+    frequency_hz: 0.9
+    description: "Single green pulse thanking the pedestrian."
+
+  perception_failure:
+    ecu_sign_id: 32
+    fallback_ecu_sign_id: 11
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [255, 69, 0]
+    pattern: "blink"
+    frequency_hz: 2.5
+    description: "Perception/sensor rupture alert (requires uint64_t mask in ECU)."
+
+  passive_navigation:
+    ecu_sign_id: 0
+    fallback_ecu_sign_id: 0
+    default_mode: "sustained"
+    duration_sec: 0.0
+    rgb: [138, 43, 226]
+    pattern: "solid"
+    frequency_hz: 0.0
+    description: "Passive navigation (P3): standard releases to ECU; predictive drives IDs 12..19."
+

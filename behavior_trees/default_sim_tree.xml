@@ -70,5 +70,32 @@
       </ReactiveSequence>
     </ReactiveFallback>
   </BehaviorTree>
+
+ <!-- Node Models for Groot2 Editor / Real-Time Monitor -->
+  <TreeNodesModel>
+    <Condition ID="CheckSocialPredicate">
+      <input_port name="key" type="std::string">Predicate key in WorldState / Blackboard</input_port>
+      <input_port name="op" default="==" type="std::string">Comparison operator: ==, !=, &lt;, &lt;=, &gt;, &gt;=</input_port>
+      <input_port name="value" type="std::string">Expected value</input_port>
+    </Condition>
+    <Condition ID="CheckPrecond">
+      <input_port name="key" type="std::string">Precondition key (map/internal/perloc)</input_port>
+      <input_port name="op" default="==" type="std::string">Comparison operator: ==, !=, &lt;, &lt;=, &gt;, &gt;=</input_port>
+      <input_port name="value" type="std::string">Expected value</input_port>
+    </Condition>
+    <Action ID="EmitSocialSign">
+      <input_port name="sign" type="std::string">CARE sign ID from care_signs.yaml</input_port>
+      <input_port name="priority" default="2" type="int">Priority level (0=P0 .. 3=P3)</input_port>
+      <input_port name="sustain" default="true" type="bool">If true, stay RUNNING until preempted</input_port>
+      <input_port name="hold_sec" default="0.0" type="double">Optional finite hold time in seconds (when sustain=false)</input_port>
+    </Action>
+    <Action ID="SetPerlocEffect">
+      <input_port name="key" type="std::string">Perloc attribute name (e.g. infraction, preference)</input_port>
+      <input_port name="value" type="std::string">Attribute value (e.g. grave, robot, human)</input_port>
+    </Action>
+    <Decorator ID="TimeWindowCondition">
+      <input_port name="window_sec" default="0.5" type="double">Duration (s) child must stay true</input_port>
+    </Decorator>
+  </TreeNodesModel>
 </root>
 

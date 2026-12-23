@@ -9,6 +9,32 @@ audio_interface_node:
     release_device_on_idle: false
     tick_rate_hz: 20.0
 
+led_interface_node:
+  ros__parameters:
+    use_sim_time: false
+    ecu_led_topic: "robot_action/led_command"
+    # Passive P3 mode:
+    #   "standard"   -> releases external_led_control=false (ECU native direction LEDs)
+    #   "predictive" -> drives IDs 12..19 proactively from planned path lookahead
+    passive_mode: "standard"
+    # Set true on robots running legacy STM32 firmware (maps IDs 20..32 -> 10..19)
+    use_legacy_firmware_fallback: false
+    enable_rviz_markers: true
+    base_frame: "base_footprint"
+    transformed_plan_topic: "/transformed_global_plan"
+    global_plan_topic: "/plan"
+    odom_topic: "/odometry/filtered"
+    path_timeout_sec: 1.5
+    predictive_trigger_mode: "either"   # "distance" | "time" | "either"
+    lookahead_dist_m: 3.0
+    lookahead_time_sec: 3.0
+    min_linear_speed_mps: 0.03
+    in_place_angular_speed_radps: 0.20
+    strip_x_offset_m: -0.12
+    strip_y_offset_m: 0.0
+    strip_z_offset_m: 0.08
+    tick_rate_hz: 20.0
+
 social_interface_manager_node:
   ros__parameters:
     use_sim_time: false
@@ -16,6 +42,11 @@ social_interface_manager_node:
     nominal_max_vel_mps: 0.40
     enable_groot2: false
     groot2_port: 1667
+    enable_bt_monitor_topics: true
+    bt_monitor_keyframe_interval_ticks: 20
+    enable_sqlite_log: true
+    sqlite_log_dir: "~/.ros/social_interfaces/logs"
+    sqlite_log_tag: ""
     enable_nav2_param_modulation: true
     local_costmap_node: "/local_costmap/local_costmap"
     controller_node: "/controller_server"
@@ -33,4 +64,3 @@ social_interface_manager_node:
     light_infraction_dist_m: 1.2
     medium_infraction_dist_m: 0.85
     grave_infraction_dist_m: 0.55
-

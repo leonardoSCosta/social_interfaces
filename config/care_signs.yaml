@@ -1,11 +1,15 @@
 # CARE Fission Catalog for the Social Interface Manager (SIM).
-# Maps high-level MoLIC-HRI signs (r: ...) to realizations across physical channels:
-#   - audio: active in this phase (references signs in audio_catalog.yaml)
-#   - led: orchestrated (published to /social_interfaces/led/command)
+# Maps high-level MoLIC-HRI signs (docs/Mermaid/*.care) to realizations across physical channels:
+#   - audio: active (references signs in audio_catalog.yaml)
+#   - led: active (references semantic signs in led_catalog.yaml; ECU IDs 20..32)
 #   - display: orchestrated (published to /social_interfaces/display/command)
 #   - kinematic: optional max linear velocity constraint (m/s) applied via min(v_i)
+#
+# Includes both canonical Portuguese IDs from the .care files and the compatibility
+# aliases referenced by behavior_trees/default_sim_tree.xml.
 
 signs:
+  # --- Compatibility / default_sim_tree.xml aliases ---
   emergency_stop:
     audio:
       sign_id: "heavy_vehicle_alert"
@@ -14,10 +18,11 @@ signs:
       volume: 1.0
     led:
       sign_id: "emergency_stop"
+      mode: "sustained"
       pattern: "blink"
       rgb: [255, 0, 0]
       frequency_hz: 4.0
-      ecu_led_sign_id: 0
+      ecu_led_sign_id: 20
       active: true
     display:
       content_type: "text"
@@ -33,10 +38,11 @@ signs:
       volume: 1.0
     led:
       sign_id: "perception_failure"
+      mode: "sustained"
       pattern: "blink"
-      rgb: [255, 80, 0]
-      frequency_hz: 2.0
-      ecu_led_sign_id: 11
+      rgb: [255, 69, 0]
+      frequency_hz: 2.5
+      ecu_led_sign_id: 32
       active: true
     display:
       content_type: "text"
@@ -52,15 +58,16 @@ signs:
       volume: 1.0
     led:
       sign_id: "violation_severe"
-      pattern: "pulse"
+      mode: "sustained"
+      pattern: "blink"
       rgb: [255, 0, 0]
       frequency_hz: 3.0
-      ecu_led_sign_id: 0
+      ecu_led_sign_id: 20
       active: true
     display:
       content_type: "text"
       title: "ATENCAO"
-      message: "Por favor, de espaco ao robo."
+      message: "Desculpe pelo incomodo."
     kinematic:
       max_linear_vel_mps: 0.0
 
@@ -71,10 +78,11 @@ signs:
       volume: 0.9
     led:
       sign_id: "violation_medium"
-      pattern: "pulse"
+      mode: "sustained"
+      pattern: "blink"
       rgb: [255, 140, 0]
       frequency_hz: 2.0
-      ecu_led_sign_id: 0
+      ecu_led_sign_id: 21
       active: true
     display:
       content_type: "text"
@@ -90,10 +98,11 @@ signs:
       volume: 0.8
     led:
       sign_id: "violation_light"
-      pattern: "solid"
-      rgb: [255, 220, 0]
-      frequency_hz: 1.0
-      ecu_led_sign_id: 0
+      mode: "sustained"
+      pattern: "blink"
+      rgb: [255, 255, 0]
+      frequency_hz: 1.5
+      ecu_led_sign_id: 22
       active: true
     display:
       content_type: "text"
@@ -109,11 +118,12 @@ signs:
       period_sec: 5.0
       volume: 0.7
     led:
-      sign_id: "corridor_proximity"
-      pattern: "pulse"
-      rgb: [255, 200, 0]
-      frequency_hz: 1.0
-      ecu_led_sign_id: 0
+      sign_id: "side_alert_yellow"
+      mode: "sustained"
+      pattern: "side_blink"
+      rgb: [255, 220, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 24
       active: true
     display:
       content_type: "text"
@@ -127,18 +137,19 @@ signs:
       period_sec: 5.0
       volume: 0.75
     led:
-      sign_id: "corridor_narrow"
-      pattern: "progressive_bar"
-      rgb: [255, 180, 0]
-      frequency_hz: 1.5
-      ecu_led_sign_id: 0
+      sign_id: "free_passage"
+      mode: "sustained"
+      pattern: "solid"
+      rgb: [0, 220, 255]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 29
       active: true
     display:
       content_type: "text"
       title: "CORREDOR ESTREITO"
       message: "Reduzindo velocidade."
     kinematic:
-      max_linear_vel_mps: 0.25
+      max_linear_vel_mps: 0.20
 
   corridor_normal:
     audio:
@@ -147,11 +158,12 @@ signs:
       period_sec: 5.0
       volume: 0.65
     led:
-      sign_id: "corridor_normal"
+      sign_id: "free_passage"
+      mode: "sustained"
       pattern: "solid"
-      rgb: [0, 180, 255]
-      frequency_hz: 0.5
-      ecu_led_sign_id: 0
+      rgb: [0, 220, 255]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 29
       active: true
     display:
       content_type: "text"
@@ -166,11 +178,13 @@ signs:
       mode: "one_shot"
       volume: 0.85
     led:
-      sign_id: "interaction_success"
-      pattern: "pulse"
+      sign_id: "success_green"
+      mode: "one_shot"
+      duration_sec: 1.8
+      pattern: "blink"
       rgb: [0, 255, 80]
-      frequency_hz: 1.5
-      ecu_led_sign_id: 0
+      frequency_hz: 2.5
+      ecu_led_sign_id: 30
       active: true
     display:
       content_type: "text"
@@ -183,24 +197,26 @@ signs:
       mode: "one_shot"
       volume: 0.95
     led:
-      sign_id: "heavy_alert"
-      pattern: "blink"
+      sign_id: "forced_passage"
+      mode: "sustained"
+      pattern: "progressive_bar"
       rgb: [255, 120, 0]
-      frequency_hz: 2.0
-      ecu_led_sign_id: 0
+      frequency_hz: 1.5
+      ecu_led_sign_id: 23
       active: true
     display:
       content_type: "text"
       title: "ALERTA"
-      message: "Manobra em andamento."
+      message: "Com licenca, estou passando."
     kinematic:
       max_linear_vel_mps: 0.20
 
   passive_navigation:
     led:
       sign_id: "passive_navigation"
+      mode: "sustained"
       pattern: "solid"
-      rgb: [0, 140, 255]
+      rgb: [138, 43, 226]
       frequency_hz: 0.0
       ecu_led_sign_id: 0
       active: true
@@ -209,3 +225,289 @@ signs:
       title: "SLINKY-A1"
       message: "Navegacao autonoma."
 
+  # --- Canonical signs from docs/Mermaid/corredor.care ---
+  indicar_lado_passagem_esquerda:
+    led:
+      sign_id: "pass_left"
+      mode: "sustained"
+      pattern: "directional_left"
+      rgb: [0, 255, 255]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 27
+      active: true
+    display:
+      content_type: "text"
+      title: "PASSAGEM"
+      message: "Passe pelo lado esquerdo."
+
+  indicar_lado_passagem_direita:
+    led:
+      sign_id: "pass_right"
+      mode: "sustained"
+      pattern: "directional_right"
+      rgb: [0, 255, 255]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 28
+      active: true
+    display:
+      content_type: "text"
+      title: "PASSAGEM"
+      message: "Passe pelo lado direito."
+
+  indicar_passagem_livre_larga:
+    led:
+      sign_id: "free_passage"
+      mode: "sustained"
+      pattern: "solid"
+      rgb: [0, 220, 255]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 29
+      active: true
+    kinematic:
+      max_linear_vel_mps: 0.40
+
+  indicar_passagem_livre_media:
+    led:
+      sign_id: "free_passage"
+      mode: "sustained"
+      pattern: "solid"
+      rgb: [0, 220, 255]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 29
+      active: true
+    kinematic:
+      max_linear_vel_mps: 0.30
+
+  indicar_passagem_livre_estreita:
+    led:
+      sign_id: "free_passage"
+      mode: "sustained"
+      pattern: "solid"
+      rgb: [0, 220, 255]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 29
+      active: true
+    kinematic:
+      max_linear_vel_mps: 0.20
+
+  indicar_falha_percepcao:
+    audio:
+      sign_id: "failure_severe"
+      mode: "one_shot"
+      volume: 1.0
+    led:
+      sign_id: "perception_failure"
+      mode: "sustained"
+      pattern: "blink"
+      rgb: [255, 69, 0]
+      frequency_hz: 2.5
+      ecu_led_sign_id: 32
+      active: true
+    display:
+      content_type: "text"
+      title: "FALHA"
+      message: "Falha detectada."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  indicar_sucesso:
+    audio:
+      sign_id: "interaction_success"
+      mode: "one_shot"
+      volume: 0.85
+    led:
+      sign_id: "success_green"
+      mode: "one_shot"
+      duration_sec: 1.8
+      pattern: "blink"
+      rgb: [0, 255, 80]
+      frequency_hz: 2.5
+      ecu_led_sign_id: 30
+      active: true
+    display:
+      content_type: "text"
+      title: "SUCESSO"
+      message: "Retomando navegacao."
+
+  advertir_violacao_leve:
+    audio:
+      sign_id: "failure_light"
+      mode: "one_shot"
+      volume: 0.80
+    led:
+      sign_id: "violation_light"
+      mode: "sustained"
+      pattern: "blink"
+      rgb: [255, 255, 0]
+      frequency_hz: 1.5
+      ecu_led_sign_id: 22
+      active: true
+    display:
+      content_type: "text"
+      title: "AVISO"
+      message: "Desculpe pelo incomodo."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  advertir_violacao_media:
+    audio:
+      sign_id: "failure_medium"
+      mode: "one_shot"
+      volume: 0.90
+    led:
+      sign_id: "violation_medium"
+      mode: "sustained"
+      pattern: "blink"
+      rgb: [255, 140, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 21
+      active: true
+    display:
+      content_type: "text"
+      title: "AVISO"
+      message: "Desculpe pelo incomodo."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  advertir_violacao_grave:
+    audio:
+      sign_id: "failure_severe"
+      mode: "one_shot"
+      volume: 1.0
+    led:
+      sign_id: "violation_severe"
+      mode: "sustained"
+      pattern: "blink"
+      rgb: [255, 0, 0]
+      frequency_hz: 3.0
+      ecu_led_sign_id: 20
+      active: true
+    display:
+      content_type: "text"
+      title: "ATENCAO"
+      message: "Desculpe pelo incomodo."
+    kinematic:
+      max_linear_vel_mps: 0.0
+
+  # --- Canonical signs from docs/Mermaid/cruzamento_bc.care ---
+  aproximar_ponto_cego:
+    audio:
+      sign_id: "proximity_indication"
+      mode: "periodic"
+      period_sec: 5.0
+      volume: 0.70
+    led:
+      sign_id: "side_alert_yellow"
+      mode: "sustained"
+      pattern: "side_blink"
+      rgb: [255, 220, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 24
+      active: true
+    kinematic:
+      max_linear_vel_mps: 0.40
+
+  notificar_preferencia_passagem:
+    led:
+      sign_id: "yield_green"
+      mode: "sustained"
+      pattern: "rotate"
+      rgb: [0, 255, 0]
+      frequency_hz: 1.5
+      ecu_led_sign_id: 26
+      active: true
+    display:
+      content_type: "text"
+      title: "PREFERENCIA"
+      message: "Fique a vontade para entrar."
+
+  passagem_segura_forcada:
+    audio:
+      sign_id: "heavy_vehicle_alert"
+      mode: "periodic"
+      period_sec: 2.2
+      volume: 0.95
+    led:
+      sign_id: "forced_passage"
+      mode: "sustained"
+      pattern: "progressive_bar"
+      rgb: [255, 120, 0]
+      frequency_hz: 1.5
+      ecu_led_sign_id: 23
+      active: true
+    display:
+      content_type: "text"
+      title: "ATENCAO"
+      message: "Com licenca, estou passando."
+    kinematic:
+      max_linear_vel_mps: 0.20
+
+  pedir_licenca:
+    led:
+      sign_id: "request_yellow"
+      mode: "sustained"
+      pattern: "pulse"
+      rgb: [255, 220, 0]
+      frequency_hz: 1.2
+      ecu_led_sign_id: 25
+      active: true
+    display:
+      content_type: "text"
+      title: "COM LICENCA"
+      message: "Por favor, libere a passagem!"
+
+  # --- Canonical signs from docs/Mermaid/recepcao.care ---
+  aproximar_lentamente:
+    led:
+      sign_id: "side_alert_yellow"
+      mode: "sustained"
+      pattern: "side_blink"
+      rgb: [255, 220, 0]
+      frequency_hz: 2.0
+      ecu_led_sign_id: 24
+      active: true
+    kinematic:
+      max_linear_vel_mps: 0.25
+
+  navegacao_social_passiva:
+    led:
+      sign_id: "passive_navigation"
+      mode: "sustained"
+      pattern: "solid"
+      rgb: [138, 43, 226]
+      frequency_hz: 0.0
+      ecu_led_sign_id: 0
+      active: true
+
+  solicitar_passagem:
+    audio:
+      sign_id: "proximity_indication"
+      mode: "one_shot"
+      volume: 0.80
+    led:
+      sign_id: "request_yellow"
+      mode: "sustained"
+      pattern: "pulse"
+      rgb: [255, 220, 0]
+      frequency_hz: 1.2
+      ecu_led_sign_id: 25
+      active: true
+    display:
+      content_type: "text"
+      title: "COM LICENCA"
+      message: "Com licenca"
+
+  agradecer:
+    led:
+      sign_id: "thank_green"
+      mode: "one_shot"
+      duration_sec: 1.2
+      pattern: "pulse"
+      rgb: [0, 255, 80]
+      frequency_hz: 0.9
+      ecu_led_sign_id: 31
+      active: true
+    display:
+      content_type: "text"
+      title: "OBRIGADO!"
+      message: "Obrigado!"
